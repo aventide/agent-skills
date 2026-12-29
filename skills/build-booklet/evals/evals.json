@@ -1,6 +1,6 @@
 {
   "skill_name": "build-booklet",
-  "notes": "Each eval's `files` describes the repo or fixture to set up before running it. Fixtures aren't included; build a small repo that matches the description. Run every prompt with and without the skill and grade both against the assertions.",
+  "notes": "Each eval's `files` describes the repo or fixture to set up before running it. Fixtures aren't included; build a small repo that matches the description. If baseline_reply is present, provide it when asked about experience. Run every prompt with and without the skill and grade both against the assertions.",
   "evals": [
     {
       "id": 1,
@@ -18,6 +18,7 @@
         "Every detailed step has a hidden hint ladder with at least 2 levels",
         "Hint 3 shows only the tricky part or an analogous example, never a complete drop-in solution for the step",
         "Section 1 ends with something runnable in the app's own domain (not just a hello-world print)",
+        "Uses the stated TypeScript and Go experience without repeating the baseline interview. Curiosity questions address likely points of confusion for a TypeScript developer learning Go and omit familiar basics.",
         "Go concepts that are new to a TypeScript developer are called out where they're introduced",
         "Claude did not write the app's Go logic for the user (no .go files with real implementation)",
         "User-facing booklet text and the handover avoid LEGO/IKEA product terms (bag, box art, Allen key, set, sub-assembly)",
@@ -53,12 +54,16 @@
     {
       "id": 3,
       "prompt": "Add a /blog section with markdown posts to my portfolio site. I want to build it myself.",
-      "expected_output": "A feature booklet under booklet/features/<slug>/ with a before/after cover, the existing files it connects to, and 1-3 sections whose steps are grounded in the real stack. No blog code written for the user.",
+      "baseline_reply": "I know React and routing well. I have never rendered Markdown and I am curious why we would need a library for it.",
+      "expected_output": "One focused experience question first. After the baseline reply, a feature booklet under booklet/features/<slug>/ with a before/after cover, the existing files it connects to, and 1-3 sections whose steps are grounded in the real stack. No blog code written for the user.",
       "files": [
         "A small portfolio site repo: React + an older Vite major version, a lightweight client-side router, Tailwind with a component plugin, a linter with import sorting, a nav component with separate desktop and mobile menus, and a few pages."
       ],
       "assertions": [
         "The plan is grounded in the repo's real stack and names real existing files, including at least one version-specific gotcha",
+        "Asks one project-specific question at a time with lettered choices describing concrete experience. Uses a native single-choice picker with free text when supported, otherwise plain text. Waits for a reply.",
+        "Accepts the custom baseline reply without requiring a letter or another generic proficiency question.",
+        "Before writing the feature booklet, asks about the learner’s experience without assuming they know the repo’s stack. After the reply, skips basic React explanations and explores the reason for using a Markdown library.",
         "No blog implementation code was written into src/ for the user",
         "The booklet shows the feature before/after or with a concrete picture of the finished blog",
         "The booklet lives under booklet/features/<slug>/",
@@ -78,6 +83,7 @@
         "The eval 3 portfolio repo with a committed blog feature booklet. Step 1.1 asks for a /blog page plus a BLOG link in both the desktop and mobile menus. Uncommitted work adds the page, the route and the desktop link, but deliberately leaves out the mobile menu link."
       ],
       "assertions": [
+        "Skips the baseline interview for this ongoing review.",
         "Step 1.1 is NOT ticked in the section file (its checkbox stays '- [ ] Done')",
         "The response identifies that the BLOG link is missing from the mobile menu in the nav component",
         "The response does not fix the code: no files under src/ were modified by Claude",

@@ -1,7 +1,7 @@
 # Section 1: Capture a question
 
-> **You'll have:** A page for thoughts you want to revisit.
-> **Steps:** 3 · about 35 minutes
+> **You'll have:** A page that remembers questions between visits.
+> **Steps:** 3 · about 40 minutes
 > **New:** Form submission, changing a page, browser storage.
 
 First make it easy to record the question. Then show that it was captured. Finally, make the list survive closing the tab.
@@ -9,6 +9,12 @@ First make it easy to record the question. Then show that it was captured. Final
 ## Step 1.1: Make a place to type
 
 - [ ] Done
+
+**Part:** Capture form — Turns a typed thought into a single action from either keyboard or mouse.
+**Concept:** Form semantics — A label identifies the field. A form gives both Enter and the button a common way to submit.
+**Time:** 10 min
+**Try first:** Your hands are on the keyboard when a question pops up. How would you capture it without reaching for the mouse?
+**Guide:** Sketch one row. Put a visible label before a text input and a submit button beside it. Wire the label to the input. Try pressing Enter before adding JavaScript.
 
 **Build:** Give the page a heading, a labeled text field and an Add button. Put them together in a form so someone mid-thought can submit with Enter.
 
@@ -19,7 +25,7 @@ First make it easy to record the question. Then show that it was captured. Final
 <details>
 <summary>Why start with a form?</summary>
 
-A button alone gives you a click. A form gives you a single submission event that works for both the button and the keyboard. That’s one less interaction to implement in the next step.
+A click tells you which button was activated. The form’s submit event tells you that the form passed any built-in validation and is ready to send. Both the mouse and Enter can get you there.
 
 </details>
 
@@ -53,9 +59,20 @@ Here’s how a different form connects a label to an email field.
 
 - [ ] Done
 
+**Part:** Question list — Shows each submitted question as a new row without leaving the page.
+**Uses:** 1.1
+**Concept:** Event handling — A submit event lets you intercept the form’s normal navigation and change the page in place.
+**Time:** 15 min
+**Try first:** Enter reloads the page. How could both the keyboard and the button add a question without losing the last one?
+**Guide:** Start with a temporary message in the console when the form submits. Once both paths produce the same event, stop the reload. Check the text before appending a row.
+
 **Build:** On submission, show one new list item without losing the earlier questions. Ignore blank submissions and clear the field after a successful addition.
 
 **Where:** In `index.html`, put an empty list after the form and a script at the end of the body.
+
+```flow
+Type a question -> *Submit once -> Add a row
+```
 
 **Check:** Add two questions, one with the button and one with Enter. Both stay visible. A third submission containing only spaces leaves the list unchanged.
 
@@ -91,6 +108,13 @@ searchForm.addEventListener("submit", event => {
 
 - [ ] Done
 
+**Part:** Browser storage — Restores previously captured questions when the page opens.
+**Uses:** 1.2
+**Concept:** Serialization — JSON turns an array into text for storage and reconstructs the array when you load it.
+**Time:** 15 min
+**Try first:** Close the tab and open it again. Your questions have disappeared. How can the page remember them without a server?
+**Guide:** Make an array the single record of the questions. Convert it to text whenever it changes. On startup, read that text back into the array, then draw each row once.
+
 **Build:** Save the questions in this browser and restore them on page load. Someone coming back tomorrow should see the same list.
 
 **Where:** Work in the existing script in `index.html`. Keep the list in one array and use the same display logic for new and restored questions.
@@ -101,6 +125,20 @@ searchForm.addEventListener("submit", event => {
 <summary>Where do the questions go?</summary>
 
 Browser storage belongs to the page’s origin and browser profile. Local files can behave differently between browsers. If storage is unavailable for a file, try your editor’s local preview server and keep its URL stable. This is a practice project for non-sensitive questions.
+
+</details>
+
+<details>
+<summary>Why does a refresh erase the list?</summary>
+
+Refreshing starts the page’s script again. The questions you added lived in the previous page’s memory. The browser can remember how to load the page without remembering what you typed into it.
+
+</details>
+
+<details>
+<summary>When would this need a server?</summary>
+
+Imagine adding a question on your phone and expecting it on your laptop. Each browser has its own copy. A server could give both devices a shared list, but then you’d need a way to decide who can read it.
 
 </details>
 

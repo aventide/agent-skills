@@ -11,7 +11,7 @@
     try { return localStorage.getItem(key); } catch { return null; }
   }
   function save(key, value) {
-    try { localStorage.setItem(key, value); } catch { /* Session-only state */ }
+    try { localStorage.setItem(key, value); return true; } catch { return false; }
   }
   function theme(dark) {
     root.dataset.theme = dark ? "dark" : "light";
@@ -66,6 +66,9 @@
   const count = s => s.pages.filter(p => p.kind === "step");
   let cur = 0;
 
+  const guide = createGuide({$,data,steps,pages,here:()=>pages[cur],key,read,save,esc,title,
+    icon,complete,destination,indexOf,menu,mobile,refresh:renderMap});
+
   function progress() {
     const done = steps.filter(p => p.done).length;
     const mine = steps.filter(self).length;
@@ -77,12 +80,13 @@
   }
 
   function destination() {
+    // A pending agent review must not strand an independent builder on a recap.
     for (const s of data.sections) {
       const list = count(s);
       if (!list.length) return "section-" + s.num;
       const remaining = list.find(p => !complete(p));
       if (remaining) return "step-" + remaining.num;
-      if (s.pages.some(p => p.kind === "recap" && !p.written)) return "recap-" + s.num;
+
     }
     return null;
   }
@@ -112,7 +116,18 @@
       if (tag==="input") { el.type="checkbox"; el.disabled=true; }
     }
     for (const code of div.querySelectorAll("pre > code")) {
-      if (code.classList.contains("language-mermaid")) {
+      if (code.classList.contains("language-flow")) {
+        const flow = document.createElement("ol");
+        flow.className = "flow";
+        flow.setAttribute("aria-label", "Process");
+        for (const label of code.textContent.trim().split(/\s*(?:->|→)\s*/)) {
+          const node = document.createElement("li");
+          node.textContent = label.replace(/^\*/, "");
+          if (label.startsWith("*")) node.className = "accent";
+          flow.append(node);
+        }
+        code.parentElement.replaceWith(flow);
+      } else if (code.classList.contains("language-mermaid")) {
         code.parentElement.dataset.diagram = code.textContent;
       } else if (/←\s*(new|changed)/i.test(code.textContent)) {
         code.innerHTML = esc(code.textContent).replace(/←\s*(new|changed)\b/gi,
@@ -182,25 +197,26 @@
     intro.innerHTML = md(p.md);
     const hook = intro.firstElementChild?.matches("blockquote") ? intro.firstElementChild : null;
     hook?.remove();
-    const dest = destination();
-    const target = pages[indexOf(dest)];
-    const started = steps.some(complete);
+    const target = guide.resume() || pages[indexOf(destination())];
+    const started = steps.some(complete) || !!guide.resume();
     const preview = pages.find(p => p.kind==="coverpage" && /preview/i.test(p.title));
     const sections = data.sections.length;
+    const concepts = new Set(steps.filter(p=>p.lesson).map(p=>p.lesson.concept.name)).size;
+    const lessonCount = concepts ? " · "+concepts+" concept"+(concepts===1?"":"s") : "";
     let action = "";
     if (target) {
       const label = target.num ? (started ? "Continue · Step " + target.num : "Start building")
-        : target.kind==="recap" ? "Review section " + target.sec.num : "See outline";
-      action = jump(!started && target.num ? "section-" + target.sec.num : dest,label);
+        : "See outline";
+      action = jump(!started && target.num ? "section-" + target.sec.num : target.id,label);
     } else if (steps.length) {
       action = jump(pages.at(-1).id,"View final recap");
     }
     return `<div class="hero"><div>
-      ${kicker(`${sections} section${sections===1 ? "" : "s"} · ${steps.length} written steps`)}
+      ${kicker(`${sections} section${sections===1 ? "" : "s"} · ${steps.length} written step${steps.length===1?"":"s"}${lessonCount}`)}
       <h1>${title(p.title)}</h1>${hook?.outerHTML || ""}
       </div>${$("art").innerHTML}</div>
       ${intro.innerHTML}
-      <div class="actions">${action}${preview ? jump(preview.id,"Preview","secondary") : ""}</div>
+      <div class="actions">${action}${preview ? jump(preview.id,"Preview","secondary") : ""}${guide.resumeAction()}</div>
       ${target ? tell("next","Paste into your coding assistant to pick up the build.") : ""}`;
   }
   function render(p) {
@@ -208,8 +224,10 @@
     pageEl.className = "page " + p.kind + (s && s.type!=="build" ? " blueprint" : "");
     if (p.kind==="cover") return cover(p);
     if (p.kind==="section") {
+      const next = count(s).find(x=>!complete(x));
       const label = typeLabel(s) + " " + s.num;
-      return kicker(label) + `<h1>${title(s.title)}</h1>` + md(p.md) +
+      return kicker(label) + `<h1>${title(s.title)}</h1>` + md(p.md) + guide.sectionMap(s) +
+        (next?.lesson ? `<div class="actions">${jump("step-"+next.num,"Step "+next.num+" · "+next.title.replaceAll("`",""))}</div>` : "") +
         (s.status==="outlined" ? '<p class="outlined-note">Steps will be written against your code when you reach this section.</p>' +
          (destination()===p.id ? tell("next","Ask your assistant to plan this section.") : "") : "");
     }
@@ -218,13 +236,16 @@
       const tick = p.done ? `<span class="selftick confirmed">${icon("check")} Checked by your assistant</span>`
         : `<label class="selftick"><input type="checkbox" data-step="${p.num}" ${self(p) ? "checked" : ""}>I've done this</label>`;
       return `<div class="stephead">${kicker(`Step ${p.num} · ${title(s.title)}`)}
-        <span class="folio">${count(s).findIndex(x=>x.num===p.num)+1} of ${count(s).length}</span></div>
-        <h1>${title(p.title)}</h1>${md(p.md)}${tick}` +
+        <span class="folio">${esc(p.lesson?.time || ((count(s).findIndex(x=>x.num===p.num)+1)+" of "+count(s).length))}</span></div>
+        <h1>${title(p.title)}</h1>${guide.lesson(p)}<div class="task">${md(p.md)}</div>
+        <div class="step-actions">${tick}${guide.questionButton()}</div>
+        <div id="takeaway" role="status" hidden></div>` +
         (last && !p.done ? tell("check section "+s.num,"When you finish, ask for a review and recap.") : "");
     }
     if (p.kind==="recap") {
       return kicker("Section "+s.num+" · Recap") + `<h1>${title(p.title)}</h1>` +
-        (p.written ? md(p.md) : tell("check section "+s.num,"Your assistant will check your work and write the recap from the code you built."));
+        (p.written ? md(p.md) : "") + guide.milestone(s) +
+        (!p.written ? tell("check section "+s.num,"When you’re ready, ask your assistant to review the section and write the recap.") : "");
     }
     return kicker(title(s?.title || data.cover.title)) + `<h1>${title(p.title)}</h1>` + md(p.md);
   }
@@ -246,7 +267,7 @@
     const expanded = active.kind==="coverpage" || mapEl.querySelector("details")?.open;
     let html = '<h2>Booklet</h2>' + link("cover","item",`<span class="num">${icon("book")}</span><b>Overview</b>`);
     if (extras.length) html += `<details ${expanded?"open":""}><summary>Preview &amp; reference</summary>${extras.map(sub).join("")}</details>`;
-    html += "<h2>Sections</h2>";
+    html += guide.tools() + "<h2>Sections</h2>";
     let phase;
     for (const s of data.sections) {
       if (s.phase && phase!==s.phase) html += `<h3>${esc(s.phase)}</h3>`;
@@ -302,6 +323,7 @@
     cur = i;
     const p = pages[i];
     pageEl.innerHTML = render(p);
+    guide.afterRender(p);
     if (opened.has(i)) pageEl.querySelectorAll("details").forEach((d,n)=>d.open=opened.get(i)[n]);
     $("prevBtn").disabled = i===0;
     $("nextBtn").disabled = i===pages.length-1;
@@ -318,8 +340,12 @@
   }
   $("prevBtn").onclick = () => go(cur-1);
   $("nextBtn").onclick = () => go(cur+1);
-  window.addEventListener("hashchange",()=>show(Math.max(0,indexOf(location.hash.slice(1)))));
+  window.addEventListener("hashchange",()=>{
+    $("guidePanel").close();
+    show(Math.max(0,indexOf(location.hash.slice(1))));
+  });
   document.addEventListener("keydown",e=>{
+    if ($("guidePanel").open) return;
     if (e.key==="Escape" && mapEl.classList.contains("open")) {
       menu(false);
       $("menuBtn").focus();
@@ -338,6 +364,7 @@
     if (e.target.checked) ticks[step]=true;
     else delete ticks[step];
     save(key,JSON.stringify(ticks));
+    guide.updateTakeaway(pages[cur]);
     progress();
     renderMap();
   });

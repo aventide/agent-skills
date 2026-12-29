@@ -25,6 +25,23 @@ Contents:
 
 ---
 
+## Authoring lessons
+
+Place the lesson fields immediately after the step checkbox, starting with `**Part:**`. Each field stands on its own line. Use plain text or inline backticks. Blank lines between fields are optional. Keep the whole group above the first paragraph of the task.
+
+| Field | Meaning |
+| --- | --- |
+| Part | Short label, space, em dash, space, then its job in this project. This names the piece in the build map. |
+| Uses | Optional comma-separated earlier step numbers. Only include real inputs. Omit for a standalone contribution. |
+| Concept | Same delimiter as Part. Explain the idea through this particular step. Reuse a name to group practice. |
+| Time | Optional, e.g. 12 min. |
+| Try first | A real problem the builder can try before seeing the approach. Give all necessary input in this prompt and Check. |
+| Guide | A brief ordered walkthrough in prose for Guided mode. Include one observation the builder can use before the final check. |
+
+The viewer hides everything between Guide and the **Check:** or **Produce:** paragraph in Challenge mode. Put optional disclosures and hints after the check. Never bury a required constraint only in Where or Guide.
+
+For a small, offline visual, use a fenced `flow` block. The reader draws the arrows and highlights the item prefixed with an asterisk. Use two to four short labels on one line, then explain the relationship. Example in the step below. For a complex relationship, add a Mermaid diagram with a caption or use a local image with alt text. Link images relative to the booklet. Prefer a small new visual where the learner needs it over a diagram on every page.
+
 ## 1. cover.md
 
 Keep it readable in two or three minutes. The preview gets the space; the rest is short.
@@ -131,6 +148,16 @@ flowchart LR
 
 - [ ] Done
 
+**Part:** Question list — Keeps submitted questions visible while the reader adds another.
+
+**Concept:** Event handling — Reacting to submission lets the page update without navigating away.
+
+**Time:** 15 min
+
+**Try first:** Press Enter. The page reloads. How could both Enter and Add keep the earlier questions visible?
+
+**Guide:** Watch for one event shared by both interactions. Confirm it fires once. Then stop the reload and try adding one row.
+
 **Build:** <What and why, 1–3 sentences.>
 
 **Where:**
@@ -141,7 +168,13 @@ src/
   main.ts        ← changed
 ```
 
-**Check:** <Concrete observation: command + expected result.>
+```flow
+Input -> *Submission -> Visible row
+```
+
+Both input methods reach the same submission.
+
+**Check:** <Concrete observation with expected result and any constraints needed for Challenge.>
 
 <details>
 <summary>Hint 1: nudge</summary>
@@ -180,7 +213,7 @@ Optional per-step extras, used sparingly:
 - `**Try it:**` a moment to stop and look: run the app and try one specific thing.
 - `**Watch out:**` a known trap in one line (better placed in hint 2 unless it would silently break something).
 
-When a concept needs context, place one optional explanation after the check and before the hints. Keep the question specific. A builder should be able to skip it and still finish the step.
+After the check and before the hints, include zero or more curiosity questions based on the builder’s knowledge and likely interests. Use a separate collapsed `<details>` block for each. Put the most likely sticking point first. Each answer should stand on its own in a few sentences. The builder should be able to skip all of them and still finish the step.
 
 ```markdown
 <details>
@@ -194,6 +227,8 @@ Two rows can have the same title. The ID tells the app which one to remove even 
 The viewer adds assistant prompts on the overview, at review points and on the active outline. Keep them out of the Markdown.
 
 ---
+
+For steps that depend on prior work, insert a line such as `**Uses:** 1.1, 1.3` after Part. Do not reference a future step or the step itself. See [the example](../evals/example/section-02-revisit.md) for cross-section connections.
 
 ## 3. Recap
 
@@ -219,7 +254,7 @@ flowchart LR
 
 **Nice touches:** <optional: something they did beyond or differently from the plan, called out specifically.>
 
-**Next up:** Section <N+1>: <Name>. <One-line teaser.>
+**Next up:** <One concrete next action, or a final demonstration if finished.>
 ```
 
 ---
@@ -242,7 +277,13 @@ Same file structure as a build section. The differences:
 
 - [ ] Done
 
-**Think about:** <the question(s) this step answers, and why they matter for the build>
+**Part:** Screen sketch — Shows where the next action belongs.
+**Concept:** Visual hierarchy — The strongest visual cue directs attention to the main action.
+**Time:** 15 min
+**Try first:** Can someone find the primary action in five seconds?
+**Guide:** Sketch two different placements. Hide the surrounding navigation and look for the first cue your eye follows.
+
+**Think about:** <the question this step answers and why it matters>
 
 **Produce:** <the observable output: a list in the doc, a sketch, a chosen option>
 

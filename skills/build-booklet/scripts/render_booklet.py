@@ -57,13 +57,52 @@ def split_pages(md: str):
     return title, "\n".join(intro).strip(), [(t, "\n".join(b).strip()) for t, b in pages]
 
 
+
+# A step starts with short, human-readable Markdown fields. The rest of
+# the step stays ordinary Markdown, including its checks and hidden hints.
+FIELD_RE = re.compile(r"^\*\*(Part|Uses|Concept|Time|Try first|Guide):\*\*[ \t]+(.+)$", re.I)
+
+
+def lesson_fields(body, number):
+    if not body.lower().startswith("**part:**"):
+        return {}, body
+    fields = {}
+    lines = body.splitlines()
+    while lines:
+        if not lines[0].strip():
+            lines.pop(0)
+            continue
+        match = FIELD_RE.fullmatch(lines[0])
+        if not match:
+            break
+        label = match[1].lower()
+        if label in fields:
+            sys.exit(f"error: step {number} repeats {label}")
+        fields[label] = match[2].strip()
+        lines.pop(0)
+    for label in ("part", "concept", "try first", "guide"):
+        if not fields.get(label):
+            sys.exit(f"error: step {number} needs **{label.title()}:**")
+    for label in ("concept", "part"):
+        name, _, description = fields[label].partition(" — ")
+        if not name.strip() or not description.strip():
+            sys.exit(f"error: step {number} needs {label} as Name — explanation")
+        fields[label] = {"name": name.strip(), "description": description.strip()}
+    if not any(re.match(r"^\*\*(Check|Produce):\*\*", line, re.I) for line in lines):
+        sys.exit(f"error: step {number} needs a **Check:** or **Produce:** for Challenge mode")
+    fields["uses"] = [n.strip() for n in fields.get("uses", "").split(",") if n.strip()]
+    return fields, "\n".join(lines).strip()
+
+
 def classify(page_title: str, body: str):
     m = STEP_RE.match(page_title)
     if m:
         cb = CHECKBOX_RE.search(body)
         done = bool(cb and cb.group(1).lower() == "x")
         body = CHECKBOX_RE.sub("", body, count=1).strip() if cb else body
-        return {"kind": "step", "num": f"{m.group(1)}.{m.group(2)}",
+        number = f"{m[1]}.{m[2]}"
+        lesson, body = lesson_fields(body, number)
+        return {"kind": "step", "num": number, "lesson": lesson or None,
                 "title": m.group(3).strip(), "done": done, "md": body}
     m = RECAP_RE.match(page_title)
     if m:
@@ -124,6 +163,8 @@ def load_booklet(root: Path):
         if not m:
             continue
         num = int(m.group(1))
+        if num in sections:
+            sys.exit(f"error: duplicate section {num} in {f.name} and {sections[num]['file']}")
         title, intro, pages = split_pages(f.read_text(encoding="utf-8"))
         pages = [classify(t, b) for t, b in pages]
         steps = [p for p in pages if p["kind"] == "step"]
@@ -156,6 +197,22 @@ def load_booklet(root: Path):
     for s in ordered:
         s["current"] = s is current
 
+    known = set()
+    for section in ordered:
+        for step in section["pages"]:
+            if step["kind"] != "step":
+                continue
+            number = step["num"]
+            if number in known:
+                sys.exit(f"error: duplicate step {number}")
+            if step["lesson"]:
+                if int(number.split(".")[0]) != section["num"]:
+                    sys.exit(f"error: step {number} appears in {section['file']}")
+                for ref in step["lesson"]["uses"]:
+                    if ref not in known:
+                        sys.exit(f"error: step {number} must reference an earlier step, got {ref}")
+            known.add(number)
+
     features = []
     for sub in ("features", "sets"):
         d = root / sub
@@ -176,11 +233,14 @@ def main():
     root = Path(args.booklet_dir).expanduser().resolve()
     data = load_booklet(root)
     assets = TEMPLATE.parent
+    def bundle(*names):
+        return "\n".join((assets / name).read_text(encoding="utf-8") for name in names)
+
     fragments = {
         "BOOKLET_TITLE": html.escape(data["cover"]["title"]),
         "BOOKLET_DATA": json.dumps(data, ensure_ascii=False).replace("<", r"\u003c"),
-        "BOOKLET_STYLE": (assets / "viewer.css").read_text(encoding="utf-8"),
-        "BOOKLET_JS": (assets / "viewer.js").read_text(encoding="utf-8"),
+        "BOOKLET_STYLE": bundle("viewer.css", "guide.css"),
+        "BOOKLET_JS": bundle("guide.js", "viewer.js"),
         "MARKED_LICENSE": (assets / "vendor/marked.LICENSE.md").read_text(encoding="utf-8"),
         "MARKED_JS": (assets / "vendor/marked.min.js").read_text(encoding="utf-8"),
     }

@@ -1,0 +1,107 @@
+/* Supplemental controls sit outside the printed lesson where possible. */
+.top #pauseBtn {width:auto;gap:5px;padding:0 10px;font-size:13px;border:1px solid var(--line)}
+#pauseBtn svg {width:16px}
+.toolbox {margin-top:8px}
+.tool,.ask,.part-link {font-size:13px;gap:10px;color:var(--body);font-weight:550;justify-content:flex-start;text-align:left;min-height:38px}
+.tool {width:100%;padding:8px 12px}
+.tool svg,.ask svg,.part-link svg {width:17px;height:17px}
+.tool span {margin-left:auto;font:12px var(--mono);color:var(--muted)}
+.mode-line,.step-actions,.modes,.note>div,.panelhead {display:flex;align-items:center;gap:10px}
+.mode-line,.step-actions,.note>div,.panelhead {justify-content:space-between;flex-wrap:wrap}
+.mode-line {margin-bottom:24px}
+.modes {padding:3px;border-radius:9px;background:var(--soft);gap:2px;max-width:100%}
+.modes button {padding:7px 12px;line-height:1.3;font-size:13px;color:var(--muted);border-radius:7px}
+.modes button[aria-pressed=true] {background:var(--paper);color:var(--ink);box-shadow:0 1px 4px #14191e20}
+.modes button:hover,.part-link:hover,.ask:hover {color:var(--accentText)}
+.ask,.part-link {padding:4px 8px}
+.part-link svg {color:var(--accentText)}
+.discovery {font-size:clamp(17px,1.5vw,20px);color:var(--ink);letter-spacing:-.015em;line-height:1.5;text-wrap:pretty}
+.guided {margin:20px 0;background:var(--soft);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:16px 20px}
+.page:not([data-mode=Guided]) .guided {display:none}
+.guided .folio {margin-bottom:6px}
+.step-actions {margin-top:25px}
+.step-actions .selftick {margin:0}
+.step-actions .ask {color:var(--muted)}
+.page .task>:last-child {margin-bottom:0}
+.page .hints-label+details {border-top:1px solid var(--line)}
+.page .flow {list-style:none;display:flex;flex-wrap:wrap;gap:10px 24px;padding:16px;margin:18px 0;background:var(--soft);border-radius:10px;align-items:center;justify-content:center}
+.flow li {position:relative;margin:0;padding:7px 12px;font:13px/1.5 var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:6px;max-width:100%}
+.flow li.accent {background:var(--accent);border-color:var(--accent);color:#201d19}
+.flow li:not(:last-child)::after {content:'→';position:absolute;left:calc(100% + 5px);top:50%;transform:translateY(-50%);font:18px var(--mono);color:var(--muted)}
+/* Parts share a common axis. Future parts are drawn as outlines. */
+.assembly {display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:18px;padding:18px;margin:18px 0;border:1px solid var(--line);border-radius:12px;background:linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px);background-size:17px 17px}
+.plates,.callout {min-width:0}
+.part {width:100%;display:grid;grid-template-columns:44% minmax(0,1fr);text-align:left;line-height:1.25;gap:6px;color:var(--muted);font-size:14px;position:relative;transition:color .16s}
+.part small {display:block;font-size:11px;font-weight:500;margin-top:4px}
+.part svg {width:100%;height:auto;overflow:visible;stroke:currentColor;stroke-linejoin:round;stroke-width:1.45;fill:var(--paper)}
+.part .guidewire,.part .lead {fill:none;stroke-dasharray:3 3;stroke-width:1;opacity:.65}
+.part .lead {stroke-dasharray:none}
+.part text {font:bold 18px var(--mono);fill:currentColor;stroke:none}
+.part circle {fill:currentColor}
+.planned .edge,.planned .face {stroke-dasharray:4 3}
+.installed {color:var(--body)}
+.installed .face {fill:var(--mint)}
+.installed .edge {fill:var(--good)}
+.current-part,.part:hover {color:var(--accentText)}
+.current-part svg {color:var(--ink)}
+.current-part .face {fill:var(--accent)}
+.current-part text {fill:#211d19}
+.current-part .edge {fill:var(--ink)}
+.part:hover {background:transparent}
+.part:hover .face {stroke:var(--accent);stroke-width:2}
+.callout {font-size:14px;line-height:1.55;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:16px}
+.callout .folio {color:var(--accentText)}
+.assembly .callout h3 {font-size:19px;letter-spacing:-.03em;margin:6px 0}
+.assembly .callout p {margin:6px 0 10px}
+.milestone {padding-top:4px}
+.milestone .tool {background:var(--soft)}
+/* A modal sheet keeps the underlying problem, opened hints and scroll intact. */
+#guidePanel {width:min(720px,96vw);max-width:96vw;max-height:88dvh;border:1px solid var(--line);padding:0;border-radius:16px;background:var(--paper);color:var(--body);box-shadow:0 24px 80px #0002;overscroll-behavior:contain;overflow-wrap:anywhere}
+#guidePanel::backdrop {background:#14181cc2}
+body:has(dialog[open]) {overflow:hidden}
+.panelhead {background:var(--paper);position:sticky;top:0;padding:18px 28px;border-bottom:1px solid var(--line);z-index:1}
+.panelhead h2 {font-size:24px;letter-spacing:-.045em;margin:0;color:var(--ink)}
+.panelhead button {width:38px;height:38px}
+#panelBody {padding:24px 28px}
+#panelBody h3 {margin:14px 0 6px;font-size:20px;letter-spacing:-.03em;color:var(--ink)}
+#panelBody>:first-child {margin-top:0}
+#panelBody a {color:var(--link);text-underline-offset:3px;font-size:14px}
+#panelBody p {margin:6px 0 12px}
+#panelBody .privacy {font-size:13px;color:var(--muted);margin:20px 0 0}
+.entry {padding:18px 0;border-top:1px solid var(--line);margin-top:15px}
+#panelBody .entry h3 {margin-top:3px}
+#panelBody .entry .folio {color:var(--accentText)}
+.next-up {background:var(--soft);padding:15px;border-radius:8px;margin:16px 0}
+#question textarea {display:block;width:100%;padding:12px 14px;font:inherit;background:var(--paper);border:1px solid var(--line);border-radius:9px;margin:8px 0 12px;min-height:96px;resize:vertical;color:inherit}
+#question label {font-size:14px;font-weight:600}
+#question button {padding:10px 16px;font-size:14px}
+.note label {display:flex;gap:8px;align-items:baseline;margin-bottom:8px;cursor:pointer}
+.note input {accent-color:var(--good)}
+.note input:checked+span {text-decoration:line-through;color:var(--muted)}
+.note button {color:var(--muted);font-size:13px;padding:6px 10px}
+@media(max-width:740px) {
+  .top #pauseBtn {border:0;width:32px;padding:0}
+  #pauseBtn span {display:none}
+  .assembly {grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}
+  .part {grid-template-columns:minmax(100px,36%) minmax(0,1fr);max-width:400px;margin:auto}
+  .panelhead,#panelBody {padding:16px}
+  .mode-line {margin-bottom:14px;gap:6px}
+  .modes button {padding:8px 10px}
+  .part-link {padding:0;min-height:30px}
+  .step-actions {gap:4px}
+  .step-actions .ask {padding:2px}
+  .page .flow {flex-direction:column;gap:22px}
+  .flow li:not(:last-child)::after {content:'↓';top:100%;left:50%;transform:translateX(-50%)}
+}
+@media(max-width:370px) { .modes button {font-size:12px;padding:8px} }
+@media(prefers-reduced-motion:reduce){.part{transition:none}}
+#takeaway {margin-top:14px;border-top:1px solid var(--line);padding-top:16px;font-size:15px}
+#takeaway .folio {color:var(--good);margin-bottom:6px}
+.task details,.task summary,.part,.tool,.page a {scroll-margin-top:calc(var(--top) + 12px)}
+
+#panelBody progress {width:100%;height:8px;accent-color:var(--good);display:block;margin-top:12px}
+.page.section .actions button {text-align:left;overflow-wrap:anywhere;max-width:100%}
+@media(prefers-reduced-motion:no-preference) {
+  #takeaway:not([hidden]),.assembly .callout {animation:enter .18s ease-out}
+  @keyframes enter {from {opacity:.25;transform:translateY(4px)} to {opacity:1;transform:none}}
+}

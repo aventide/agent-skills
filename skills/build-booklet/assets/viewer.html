@@ -15,6 +15,10 @@
   <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
   <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
   <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="M2 7 12 2 22 7 12 12ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="note" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5Z"/></symbol>
+  <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
 </svg>
 <header class="top">
   <button id="menuBtn" aria-controls="map" aria-expanded="true"><svg aria-hidden="true"><use href="#side"/></svg></button>
@@ -29,6 +33,7 @@
     <div class="bar"><div id="barFill"></div><div id="barSelf"></div></div>
     <span id="progressText" aria-live="polite"></span>
   </div>
+  <button id="pauseBtn" data-panel="session" title="Session summary" aria-label="Session summary"><svg aria-hidden="true"><use href="#pauseIcon"/></svg><span>Session</span></button>
   <button id="themeBtn" aria-label="Switch theme"></button>
 </header>
 <div class="wrap">
@@ -42,6 +47,12 @@
     </div>
   </main>
 </div>
+<dialog id="guidePanel" aria-labelledby="panelTitle">
+  <div class="panelhead"><h2 id="panelTitle"></h2>
+    <button id="closePanel" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <div id="panelBody"></div>
+</dialog>
 <template id="art">
   <svg viewBox="0 0 320 288" aria-hidden="true" class="art">
     <defs>
