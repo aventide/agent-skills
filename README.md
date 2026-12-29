@@ -9,6 +9,10 @@ My custom skills for AI coding agents. Each skill is a folder with a `SKILL.md` 
 | [build-booklet](skills/build-booklet/) | Creates a guided tutorial you build by hand, with an offline reader, expandable explanations, hints and section reviews. | Codex and Claude Code |
 | [teach-me](skills/teach-me/) | Teaches a topic or codebase through short, interactive lessons and helps you return to the main question after a detour. | Codex (tested), other `SKILL.md` agents untested |
 
+### Make Teach Me your own
+
+The included version is tailored to Alex. [Create your own Teach Me skill](skills/teach-me/README.md#make-your-own) through a short interview and teaching experiments. You can also [copy the setup prompt](skills/teach-me/PERSONALIZE.md) into a chat without installing the repo.
+
 ## Install
 
 Symlink a skill into your Claude Code skills folder, so edits here take effect right away:
@@ -26,6 +30,7 @@ This links `skills/<name>` to `~/.claude/skills/<name>`. If a real folder (not a
 skills/<name>/
   SKILL.md        the skill itself (required)
   README.md       notes for humans
+  PERSONALIZE.md  optional prompt for creating a personal version
   references/     docs the agent reads when needed
   scripts/        code the agent runs
   assets/         templates and files used in output
