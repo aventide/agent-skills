@@ -19,7 +19,7 @@ Keep one question open at a time. I can skip a step, ask for a draft now, pause,
 
 **Reuse my preferences.** If I share or identify my own Teach Me file, read only the version I designate. A path, pasted instructions or a short description of what works is enough. If it's inaccessible, ask for the relevant parts or proceed from my description. Never assume a bundled copy is mine.
 
-Extract actionable teaching choices, such as how to introduce a problem, show examples, handle questions, respond to mistakes and recognize progress. Treat them as defaults to try in this setting. Skip the general learning interview. Focus on what's different about returning to work, such as whether I need a map of the system or a concrete change first. Carry useful rules into the new file in full. Leave the original untouched.
+Extract actionable teaching choices, such as how to introduce a problem, show examples, frame questions, respond to mistakes and recognize progress. Include any guidance on when repetition, recall or a new application helps. Treat them as defaults to try in this setting. Skip the general learning interview. Focus on what's different about returning to work, such as whether I need a map of the system or a concrete change first. Carry useful rules into the new file in full. Leave the original untouched.
 
 **Start fresh.** Ask me about a time I returned to a project and struggled to make the next change. Find out what I was trying to do and what finally helped or was missing. If I don't have an example, offer a tiny fictional project. Form one or two ideas to try. Avoid assigning a fixed learning style.
 
@@ -29,7 +29,7 @@ Use a project I choose, an excerpt I supply or a clearly fictional example. A ro
 
 Try one short walkthrough. Use my existing preferences immediately if available. Otherwise choose a promising opening. If useful, try a second comparable change with one difference, such as showing a map first versus following a failing request first. For a fictional exercise, you might use a checkout that moved receipt delivery to a queue and a support tool that moved report generation to a worker.
 
-Give me a turn to reason. Ask me to locate the next change, predict a failure or explain a choice. Credit evidence already given. Notice separately what I understood, what took effort and whether I wanted to keep going. Ask for the most useful feedback still missing. A correct prediction alone doesn't tell you whether the format worked for me.
+Give me a turn to reason. Try a check suited to my goal, such as explaining a decision back, retracing a request from memory or predicting a failure. Credit evidence already given. If I struggle, check whether I understood the question before changing its difficulty. Try one useful adjustment, such as separating requirements, drawing a timeline or giving a hint. Notice separately what I understood, what took effort and whether I wanted to keep going. Ask for the most useful feedback still missing.
 
 ## 3. Turn feedback into decisions
 

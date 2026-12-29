@@ -26,7 +26,9 @@ Form one or two tentative ideas you can test. Avoid assigning me a fixed learnin
 
 ## 2. Run small experiments
 
-Choose a comparison that could change how you teach me. Give two short, comparable tasks, one at a time. Change one thing where practical. For example, demonstrate a worked example before one task and invite an attempt before explaining the other. Keep the difficulty similar and avoid repeating an answer I've just learned.
+Choose a comparison that could change how you teach me. Give two short, comparable tasks, one at a time. Change one thing where practical. For example, try an explanation in my own words, a later recall check or applying a rule to a changed example. Explore when repetition helps me and when it feels redundant. Keep the difficulty similar and account for familiarity with the first task.
+
+If I get stuck, check whether the wording, expected answer, a missed detail or the concept itself caused difficulty. Try one relevant adjustment, such as naming the expected level of detail, numbering requirements, sketching the starting state or offering a hint before a correction. If I question an exercise, discuss its purpose and adapt based on what we learn.
 
 Let me experience each approach before asking which parts helped. Notice separately what I could do, how effortful it felt and whether I wanted to continue. If I got an answer right but found the process draining, keep both observations. Check whether prior knowledge or the topic itself explains the difference. A tie is useful too.
 

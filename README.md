@@ -8,7 +8,12 @@ My custom skills for AI coding agents. Each skill is a folder with a `SKILL.md` 
 | --- | --- | --- |
 | [build-booklet](skills/build-booklet/) | Creates a guided tutorial you build by hand, with an offline reader, expandable explanations, hints and section reviews. | Codex and Claude Code |
 | [catch-me-up](skills/catch-me-up/) | Reconstructs a project from code and history, then walks you through the decisions and changes you need to understand to resume work. | Codex (tested), other `SKILL.md` agents untested |
+| [problem-solving-practice](skills/problem-solving-practice/) | Offers interactive practice with logic, quantitative, programming and computer problems. | Codex and Claude Code |
 | [teach-me](skills/teach-me/) | Teaches a topic or codebase through short, interactive lessons and helps you return to the main question after a detour. | Codex (tested), other `SKILL.md` agents untested |
+
+### Make Problem-Solving Practice your own
+
+[Personalize Problem-Solving Practice](skills/problem-solving-practice/README.md#make-your-own) to suit your problem topics, pacing and feedback preferences with the [standalone setup prompt](skills/problem-solving-practice/PERSONALIZE.md).
 
 ### Make Catch Me Up your own
 
