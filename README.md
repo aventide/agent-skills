@@ -7,7 +7,12 @@ My custom skills for AI coding agents. Each skill is a folder with a `SKILL.md` 
 | Skill | What it does | Works with |
 | --- | --- | --- |
 | [build-booklet](skills/build-booklet/) | Creates a guided tutorial you build by hand, with an offline reader, expandable explanations, hints and section reviews. | Codex and Claude Code |
+| [catch-me-up](skills/catch-me-up/) | Reconstructs a project from code and history, then walks you through the decisions and changes you need to understand to resume work. | Codex (tested), other `SKILL.md` agents untested |
 | [teach-me](skills/teach-me/) | Teaches a topic or codebase through short, interactive lessons and helps you return to the main question after a detour. | Codex (tested), other `SKILL.md` agents untested |
+
+### Make Catch Me Up your own
+
+[Personalize Catch Me Up](skills/catch-me-up/README.md#make-your-own) using your own Teach Me preferences or start fresh. The [standalone setup prompt](skills/catch-me-up/PERSONALIZE.md) works in chat without installing either skill.
 
 ### Make Teach Me your own
 
