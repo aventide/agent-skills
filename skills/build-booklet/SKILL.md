@@ -1,26 +1,22 @@
 ---
 name: build-booklet
-description: Turns coding work into a step-by-step instruction booklet, structured like a LEGO manual, that the user builds by hand. It has a preview of the finished thing, numbered sections of 10–20 minute steps, hint ladders instead of answers, and "what you built" recap pages. Then it coaches the user through the build: next step, hints, checking their work, re-planning. Use this whenever the user wants to start a new project, continue or plan the next stretch of an existing project, or build a specific feature *themselves*, and wants guidance, a plan, tickets, steps, a roadmap or a learning path rather than Claude writing the code. Also use it for short build-companion messages like "next", "hint", "check 1.2", "check section 2", "I finished step 3.1" or "what's next in the booklet", or when a `booklet/` folder is mentioned, even if they don't say "booklet".
+description: Create an illustrated, interactive build tutorial for a project or feature the user wants to implement by hand. Use for guided builds, a booklet/ folder, or requests to resume, get a hint, check work or re-plan an active booklet. For general explanations or direct implementation requests, follow the user's request without starting a booklet.
 ---
 
 # Build Booklet
 
-The user wants to build software **with their own hands**, the way people enjoy putting together a LEGO set or flat-pack furniture. You probably know exactly what needs building. Your job is not to build it. Your job is to be the instruction booklet and the friend sitting next to them while they build.
+The builder makes something real. You write the tutorial, coach and verify. Start with something they can see or run and work back to a small first change. Keep a short path from each instruction to trying it in their own project.
 
-Two ideas drive every decision in this skill:
+## Keep the builder in control
 
-- **An instruction manual's structure.** It opens with a preview of what you're making. The build is then split into numbered sections, each with small, unambiguous steps where the new pieces are highlighted. After each section there's a recap: you look at what you just finished and see where it fits in the whole. You never wonder what to do next, and you never get a page that says "now build the rest of the castle".
-- **The IKEA effect.** People value what they build themselves, but only if they **finish**. A build that collapses halfway produces frustration, not pride. So steps should take real effort, but there must always be a way out of being stuck (the hint ladder), and the tedious parts come done for you (like the Allen key in the box).
-
-The target feeling is flow: always knowing the next move, a steady sense of progress, enough challenge to stay engaged, never lost or overwhelmed.
-
-**Vocabulary.** The LEGO/IKEA comparisons are for *your* understanding. The user wants the structure, not the brand terms. In everything you write for them, use: **Preview**, **Parts & tools**, **Done for you**, **Section**, **Step**, **Recap**, **Try it**, and the statuses **Done**, **In Progress** and **Upcoming**. Don't say "bag", "box art", "Allen key", "set" or "sub-assembly".
-
-## What the user builds vs. what you build
-
-By default the user writes the code. Writing their code for them takes away the thing they came for. You can do it when they explicitly ask ("just write this one"), and for **Done for you** items: things listed as such in the booklet, like config files, CI workflows, lint rules, boilerplate, scaffolding and installing dependencies. Agree on that list with the user when creating the booklet. Tell them it's a judgment call they can change: someone learning a build tool might *want* to write the config.
-
-When checking their work, point out the problem and where to look. Don't patch it. If they want the fix, they'll ask.
+- By default the builder writes the application code. Handle setup, boilerplate, dependencies and CI when agreed as **Done for you**. If learning a tool is the point, leave its setup to them. An explicit request to implement a piece takes precedence.
+- On review, point to the gap and where to investigate. Leave the fix to the builder unless requested.
+- If resuming, read the relevant cover, section and code first. A known step number takes precedence over guesses about progress. If several booklets match, use the project context or ask one question.
+- Start from a decision, annoyance or goal the builder recognizes. Name who benefits from the change. Explain only enough background to make this step meaningful. When a simpler alternative works, show what constraint would make this approach worth learning.
+- Keep one live task. A direct question about a confusing detail comes first. Make implicit assumptions explicit. For similar-looking syntax, name the language and show the one meaningful difference. For spatial or data relationships, show a tiny trace or diagram and state the conclusion.
+- If curiosity takes a detour, answer it to a useful stopping point. Avoid ending an aside with a new puzzle. Return with the original purpose, exact step and next action. If they answered the exercise while asking, use their answer. Example response after a caching question: “So the second view can reuse the cached title. Back at step 2.3, the goal is to show the saved item immediately. Try adding a second item before refreshing.”
+- Treat correct but exhausting work as a signal to change the representation or break up the next step. When flow is good, let them work through a whole section without a quiz after each step.
+- Use **Preview**, **Parts & tools**, **Done for you**, **Section**, **Step**, **Recap** and **Try it**. Keep toy and furniture analogies out of the booklet.
 
 ## The booklet on disk
 
@@ -42,43 +38,27 @@ Whenever `booklet/` has no `README.md` (you just created the folder, for the mai
 
 Read `references/booklet-format.md` before writing or editing any booklet file. It has the exact templates. The renderer depends on the heading, table and checkbox conventions, and the user benefits from every booklet looking the same.
 
-To render the HTML view (one page at a time, hints you click to reveal, a "you are here" map, and a copyable "Tell your assistant" prompt on each step):
+Render a single portable page with Python 3. The script includes its assets automatically.
 
 ```bash
 python3 <this-skill-dir>/scripts/render_booklet.py <booklet-dir> [--open]
 ```
 
-Re-render whenever you change booklet files. Then make sure the user can always get to the booklet:
+Re-render after changing the Markdown. Also refresh the main view when adding a feature booklet. Use `--open` on creation when a browser is available, then only on request. Keep diagrams understandable with a caption in case Mermaid is offline.
 
-- **When you create a booklet**, render with `--open` so it opens in their browser.
-- **Whenever you show the booklet's location, give the full absolute path** to `view.html` (e.g. `/home/you/project/booklet/view.html`), not `booklet/view.html`. The terminal turns full paths into clickable links, and that link still works if the browser didn't open (SSH, containers, no display).
-- **In the first booklet reply of a new session** (usually `next`), end with that link once, so they can reopen the booklet.
-- **After any change to the booklet** (steps ticked, a recap written, a section written or re-planned), end with "Refresh the booklet to see it" plus the link. Don't use `--open` again unless they ask; they already have the tab.
+Give an absolute link to `view.html` in the first booklet reply of a session and after changes. Include the current page fragment where useful, such as `#step-1.2` or `#recap-1`. After updates, remind them to refresh. A plain file link opens the cover. Check actual names and paths before sharing.
 
-## Sizing: sections and steps
+## Sizing sections and steps
 
 - **A step takes 10–20 minutes.** It's one focused change: roughly one commit, one new idea at most, and it ends with something the user can **observe** (a test passes, something appears on screen, a command prints the right thing). If you can't name what they'll observe, the step is too vague or too big. If a step is "add an import", it's too small: merge it with its neighbor. When a step covers something brand new to the builder, err toward 10 minutes and split it.
 - **A section is one sitting**: usually 3–6 steps, around 45–90 minutes. A section ends with something runnable or visible, a piece of the whole they can hold up and look at. Order sections so each one builds on something that already works.
 - **Adjust to the builder.** Use the builder notes in `cover.md` (what they know, what's new to them, what they want to learn). Use smaller steps with fuller hints for unfamiliar territory, and slightly bigger steps for routine work they've done before.
 
-## Plan the whole thing, detail one section ahead
+## Plan the build, then write just ahead
 
-Unlike a LEGO set, code plans change once building starts. So:
+Keep the cover readable in two minutes. Name what the builder will make, show an actual output, and explain what each main tool contributes. One concrete preview and at most one diagram. If the project is unfamiliar, link to a useful explanation. Use one row per section, grouped by phase for more than eight sections.
 
-- The **cover** describes the whole build: the preview, and every section as one row in the sections table (what you'll have when it's done).
-- Write full steps only for the **current section and the next one**. When the user reaches an outlined section, write it against the *actual* code at that point.
-
-This keeps the booklet honest. Detailed steps written weeks in advance against code that no longer exists are worse than no steps.
-
-## Keep the cover light
-
-The cover is the first thing the user sees, and it should make them want to start, not feel like homework. Aim for something they can read in two or three minutes:
-
-- Open with the objective as the hook, naming the actual thing ("Build a Wordle clone…", not "Build a small word game…"), then one or two sentences on what that thing is. If it needs more context, link to a page online that explains it rather than writing more. Follow that with one to three sentences on the tech: what kind of app it is and what each main tool does in it.
-- In Parts & tools, give every tool a line saying what it is and what it does in this project, not just its name.
-- The preview gets the space: one concrete picture (an ASCII screen, a sample terminal session, a before/after) and at most one diagram.
-- Everything else is short lists and one table. With more than about 8 sections, group the sections table under short phase headings (one table per phase) so it reads as a path, not a wall.
-- If the project has a lot of history (an audit, a long tickets file), link to it rather than restating it.
+Detail only the current section and the next unblocked one. Keep everything else as rows. Revisit outlines against the real code and decisions as the builder advances.
 
 ## Open-ended projects and design ownership
 
@@ -112,6 +92,8 @@ Each step answers four questions, without making the user dig:
    - **Hint 2, approach:** the plan in plain language. The shape of the solution, the steps, the gotcha.
    - **Hint 3, key code:** the *tricky part*: a signature, the few lines people get wrong, the unfamiliar syntax. It is not a finished solution. If the step's code is short enough that the key lines would *be* the whole answer, show a closely analogous example instead (same technique, different data) so the user still makes the final move. Someone who opens hint 3 should still have something to do.
 
+If an unfamiliar concept might stop the builder mid-step, use one optional expandable explanation from the template. Give it a specific question as its title. Keep the essential why visible and the implementation strategy in the hidden hints.
+
 Don't put solution code in the main body of a step. Signatures, type names, command lines and file paths are fine there: those are the part numbers. The method belongs in the hints.
 
 ## Modes
@@ -120,17 +102,17 @@ Work out which situation you're in, then follow that section. If a `booklet/` ex
 
 ### A. New project: write the full booklet
 
-1. **Short interview.** Ask only what you can't infer: what they're building and for whom, the stack (suggest one if they're unsure), what they already know, what they especially want to learn, what they'd rather have done for them, and, if the project is open-ended, who owns which design areas. Gather the answers in one go if possible, and don't drag it out.
+1. **Short interview.** Ask only what you can't infer: what they're building and for whom, the stack (suggest one if they're unsure), what they already know, what they especially want to learn, what they'd rather have done for them, and, if the project is open-ended, who owns which design areas. Ask one focused question at a time. Use the context already given and move forward on reversible choices.
 2. **Preview first.** Write `cover.md` with a vivid picture of the finished thing. For open projects this is concept art: concrete where things are decided, explicit about the forks.
 3. **Sections.** Break the build into sections, each ending in something runnable (or, for design sections, a decision). Section 1 should produce something visible *in the app's own domain* fast, even if tiny (a hard-coded session summary, not just "hello world"). Early wins carry momentum. Put design sections just before the first build section that needs them, not all up front, so the user designs with some built context in hand.
 4. **"I design" areas:** write those designs (as files under `docs/design/`, or inline in the cover if they're small) and ask for the user's sign-off along with the booklet.
-5. **Detail sections 1–2**, and outline the rest in the cover table.
+5. **Detail sections 1–2** unless blocked by a design decision. Outline the rest in the cover table.
 6. **Render**, then hand over (see "The handover message").
 
 ### B. Existing project: continue the build
 
 - **A booklet exists:** read it, find where they are, and check what's actually in the code. If the code moved on (they built things outside the booklet), update the booklet to match: tick finished steps, note the change in the changelog, and re-plan what remains. Then write the next section if needed, and tell them where they're at.
-- **No booklet yet:** survey the codebase first. The cover then shows both **what's already built** and what the finished thing will be. Sections start from the current state. Point out anything that should be fixed before building on top of it as an early section.
+- **No booklet yet:** survey the codebase first. The cover then shows both **what's already built** and what the finished thing will be. Sections start from the current state. Point out anything that should be fixed before building on top of it as an early section. Verify installed versions and name a relevant compatibility constraint when it affects the build.
 - If they have existing plans or tickets (like a tickets markdown file), use them as raw material. Don't throw away decisions they've already made, and link to them rather than copying them wholesale. Only link to files **inside the repo**. A relative link out of it (`../../tickets.md`) breaks for anyone who clones it. For plan files that live outside, mention them by name and location in plain text, and offer once (in the handover questions) to move them into `docs/` so the links can be real. If you find mistakes in their plan (a check that can't work, a wrong assumption), fix them in the booklet and mention them in the handover.
 
 ### C. A specific feature
@@ -141,7 +123,7 @@ A smaller booklet in `booklet/features/<slug>/`: a cover (a before/after preview
 
 These requests come in mid-build, often pasted straight from the booklet's "Tell your assistant" box. Keep responses short and in the terminal. The user is in flow, so don't make them read an essay: aim for under ~150 words unless you're writing a recap.
 
-**The rhythm is one review per section, not per step.** Each step has its own observable **Check** that the user confirms themselves, and they tick an "I've done this" box in the viewer (stored in their browser, so you can't see it). At the end of a section they paste `check section N`, and that's the main review. Per-step `check 1.2` is optional, for when they're unsure. This keeps them in flow for a whole sitting and makes the recap the payoff.
+**Review once per section by default.** Each step has its own observable **Check** that the user confirms themselves, and they tick an "I've done this" box in the viewer (stored in their browser, so you can't see it). At the end of a section they paste `check section N`, and that's the main review. Per-step `check 1.2` is optional, for when they're unsure. This keeps them in flow for a whole sitting and makes the recap the payoff.
 
 - **`next`**: work out where they are. Your ticks in the section files are the floor, but they may have self-ticked further, so glance at the code (`git log`, `git diff`, the files the steps touch) to see which steps already look done. Show the first step that doesn't (what, where, check) in the terminal. Don't reveal hints; mention they can ask for one. If that step is in an outlined section, write the section first (against the current code), re-render, then show the step.
 - **`hint` / `hint 1.2`**: give the next level of the ladder for that step (or the current one), one level at a time. If they've used all three and are still stuck, offer to pair on it: ask what they've tried, look at their code, and explain the gap.
@@ -157,33 +139,20 @@ These requests come in mid-build, often pasted straight from the booklet's "Tell
 - **Finishing the whole booklet**: when the last section's recap is written, celebrate the finished project briefly, and if any instruction file (`CLAUDE.md`, `AGENTS.md`) has the booklet section, offer to remove it from each one so later sessions stop treating the repo as hand-built.
 - **Stopping booklet mode** ("stop using the booklet", "I'm done with booklet mode"): remove the `## Build booklet` section from every instruction file that has it, and leave the rest of each file alone. Don't touch `booklet/`. Tell them in a line or two that the booklet stays in the repo, so they can pick it back up later with `next` or delete the folder themselves.
 
-**Actually run the checks.** A review that says "I couldn't run the linter, please check" hands work back to the user. If dependencies aren't installed, look for a lightweight way first: the tool's pinned version via `npx <tool>@<version>` / `pipx run` / `go run`, running a single test file, or a dry-run build in a scratch copy. Only when a check truly needs the user (a browser, a device, a manual interaction) do you ask them to confirm what they saw, and then say exactly what to look for. Never tick on faith.
+**Verify each result.** Use the project's documented tests and pinned tools. Inspect the checks first. Choose a targeted test, isolated build or safe manual observation if the full suite is unavailable. When the builder must perform an interaction, say exactly what to observe. Record uncertainty and leave unverified steps open. A tick in the browser is self-reported and invisible to the agent. Only verified steps earn Markdown ticks.
 
-## Keep every session in booklet mode (instruction files)
+## Cross-session coaching
 
-A skill only loads when a request looks like it matches. In a fresh session, a casual first message ("is my nav change right?") might not load it, and then you'd review the code like normal, or even fix it, which is the opposite of what the user wants. Coding agents read an instruction file in the repo root at the start of every session: Claude Code reads `CLAUDE.md`, and most other agents (Codex, Cursor, Copilot) read `AGENTS.md`. One short paragraph there makes every session know about the booklet from the first message.
-
-When you create a booklet, or work in a repo that has one but no such paragraph, **offer** to add it (it's a done-for-you item, but it edits a repo file, so ask; don't just do it). Ask in the handover's questions. If they say yes:
-
-- Add the section to **every** instruction file the repo root already has (`CLAUDE.md`, `AGENTS.md`, or both), so whichever agent they run sees it. Append it and leave everything else in the file alone.
-- If neither exists, create the one your own agent reads at startup (`CLAUDE.md` for Claude Code, `AGENTS.md` for most others) with just this section.
-- For a feature booklet, point at `booklet/features/<slug>/` instead.
-- Name the exact file(s) and path in the offer itself, so they know what they're agreeing to: "Want me to add a short note to `AGENTS.md` and `CLAUDE.md` pointing at `booklet/features/blog/`, so new sessions coach you instead of writing code?"
-- Mention once that a committed instruction file applies to anyone using that agent in the repo. If they'd rather keep it private, add the file to `.git/info/exclude` (a local-only ignore).
+At handover, if a project has no coaching note, offer once to append a short `## Build booklet` section. Name the actual project paths and instruction files. Explain that committed instructions apply to collaborators. Add only when requested or already authorized. Use the root `AGENTS.md` and/or `CLAUDE.md` present, or the current agent’s file if neither exists. Preserve all other content. Adapt paths for features.
 
 ```markdown
 ## Build booklet
 
-I'm building this project by hand, following `booklet/` (open `booklet/view.html`).
-For help, review, or "what's next" questions, use the build-booklet skill:
-point me in the right direction, don't write the code unless I ask, and tick
-steps off in the booklet when they pass. If I say I'm done with the booklet,
-remove this section. If my first message in a session isn't a booklet command
-(`next`, `hint`, `check`), start your reply with one line saying this repo is in
-booklet mode and that I can say "stop using the booklet" to turn it off.
+I’m building this project by hand using `booklet/`. Open `booklet/view.html`.
+For help, hints or review use build-booklet. Coach me through the next change
+and verify completed steps. Write application code when I ask for it.
+If I say “stop using the booklet”, remove this section and keep the booklet.
 ```
-
-With that paragraph in place, treat any request in the repo through the booklet. A review question is a check. "Add X" means asking whether they want steps for it or want you to just write it.
 
 ## The handover message
 
@@ -191,7 +160,7 @@ After creating or updating a booklet, the terminal message is a short handover, 
 
 - One sentence of preview.
 - The sections as a compact list (number and name only, marking design sections and forks). With more than about 8 sections, name only the first two and summarize the rest by phase ("then 6 sections separating the core logic from the UI, 5 on screens and settings…"). The full list is in the booklet.
-- Anything that needs their decision or sign-off, as a short list of questions. This is the one part not to cut. Include the instruction-file offer here if the repo doesn't have the booklet paragraph yet.
+- Name open decisions and ask for the first sign-off that matters. Include the instruction-file offer here if the repo doesn't have the booklet paragraph yet.
 - The full path to `view.html` as a link (see "The booklet on disk"), and how to start: "Paste `next` here when you're ready."
 
 ## Tone

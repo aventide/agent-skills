@@ -5,9 +5,10 @@ Usage: render_booklet.py <booklet-dir> [--open] [--out PATH]
 
 Outlined sections have no file; they come from the rows of the cover's
 "## The sections" table. No third-party dependencies: the Markdown is embedded
-as JSON and rendered in the browser with marked + mermaid (loaded from a CDN).
+as JSON with a local copy of Marked. Only Mermaid diagrams use a CDN.
 """
 import argparse
+import html
 import json
 import re
 import sys
@@ -174,13 +175,21 @@ def main():
 
     root = Path(args.booklet_dir).expanduser().resolve()
     data = load_booklet(root)
-    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    html = TEMPLATE.read_text(encoding="utf-8")
-    html = html.replace("__BOOKLET_TITLE__", data["cover"]["title"].replace("<", "&lt;"))
-    html = html.replace("__BOOKLET_DATA__", payload)
+    assets = TEMPLATE.parent
+    fragments = {
+        "BOOKLET_TITLE": html.escape(data["cover"]["title"]),
+        "BOOKLET_DATA": json.dumps(data, ensure_ascii=False).replace("<", r"\u003c"),
+        "BOOKLET_STYLE": (assets / "viewer.css").read_text(encoding="utf-8"),
+        "BOOKLET_JS": (assets / "viewer.js").read_text(encoding="utf-8"),
+        "MARKED_LICENSE": (assets / "vendor/marked.LICENSE.md").read_text(encoding="utf-8"),
+        "MARKED_JS": (assets / "vendor/marked.min.js").read_text(encoding="utf-8"),
+    }
+    # One pass keeps template tokens inside user content literal.
+    page = re.sub(r"__([A-Z_]+)__", lambda m: fragments[m[1]],
+                  TEMPLATE.read_text(encoding="utf-8"))
 
     out = Path(args.out).expanduser().resolve() if args.out else root / "view.html"
-    out.write_text(html, encoding="utf-8")
+    out.write_text(page, encoding="utf-8")
 
     steps = [p for s in data["sections"] for p in s["pages"] if p["kind"] == "step"]
     done = sum(p["done"] for p in steps)

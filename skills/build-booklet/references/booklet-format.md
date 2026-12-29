@@ -9,7 +9,7 @@ The renderer (`scripts/render_booklet.py`) and the companion workflow both rely 
 - The recap heading is `## Recap: <title>`. Until the section is finished, its body is the single line `_Written when you finish this section._`
 - Section files are named `section-NN-<slug>.md`. They exist only for sections whose steps are written. Upcoming sections without written steps are rows in the cover table only.
 - The cover's `## The sections` table lists **every** section. The renderer uses it to show outlined sections that have no file yet. Keep its first column a plain number.
-- A design or prototype section has `> **Type:** design` (or `prototype`) as a line in its header blockquote, and `(design)` / `(prototype)` after its name in the cover table. The viewer styles it as a blueprint.
+- A design or prototype section has `> **Type:** design` (or `prototype`) as a line in its header blockquote, and `(design)` / `(prototype)` after its name in the cover table. The viewer labels the section type and uses a blue accent.
 - Hints are `<details>` blocks (they render collapsed in both GitHub and the viewer). Keep a blank line after `<summary>…</summary>` and before `</details>` so the Markdown inside renders.
 - Diagrams are fenced ` ```mermaid ` blocks. Keep them small: 4–10 nodes. Use `classDef new` to highlight this section's parts.
 
@@ -32,7 +32,7 @@ Keep it readable in two or three minutes. The preview gets the space; the rest i
 ```markdown
 # <Project name>
 
-> <One-line hook that states the objective, naming the actual thing rather than a category, in words that make the builder want it. E.g. "Build a Wordle clone while learning how Svelte turns state into a screen", not "Build a small word game…".>
+> <One sentence naming the thing you will build and why it is useful.>
 
 <One or two sentences on what that thing is and what it does. If it's based on something real that needs more context, end with a link to a page online that explains it (e.g. its Wikipedia article). If it's an original idea, describe it in its own terms; there's nothing to link.>
 
@@ -180,7 +180,18 @@ Optional per-step extras, used sparingly:
 - `**Try it:**` a moment to stop and look: run the app and try one specific thing.
 - `**Watch out:**` a known trap in one line (better placed in hint 2 unless it would silently break something).
 
-Don't write a "Tell your assistant" line in the Markdown. The viewer adds it to each step automatically.
+When a concept needs context, place one optional explanation after the check and before the hints. Keep the question specific. A builder should be able to skip it and still finish the step.
+
+```markdown
+<details>
+<summary>Why keep a stable ID for each row?</summary>
+
+Two rows can have the same title. The ID tells the app which one to remove even after the user reorders the list.
+
+</details>
+```
+
+The viewer adds assistant prompts on the overview, at review points and on the active outline. Keep them out of the Markdown.
 
 ---
 
